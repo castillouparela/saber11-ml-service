@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: Saber 11 ML Service
+  version: 1.0.0
+  description: |
+    Contrato del servicio del taller **De Unnamed.ipynb a Status 200**.
+    Estima la probabilidad de alcanzar 300+ puntos en Saber 11.
+    No usar para decisiones individuales.
+
+servers:
+  - url: http://localhost:8000
+    description: WSL + Docker Compose
+
+paths:
+  /health:
+    get:
+      summary: Estado del servicio
+      operationId: getHealth
+      responses:
+        "200":
+          description: Servicio y modelo disponibles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: Modelo no cargado
+
+  /model:
+    get:
+      summary: Metadatos y métricas del modelo
+      operationId: getModel
+      responses:
+        "200":
+          description: Información del artefacto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelInfo"
+
+  /predict:
+    post:
+      summary: Estimar probabilidad de 300+ puntos
+      operationId: predict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentProfile"
+      responses:
+        "200":
+          description: Predicción calculada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prediction"
+        "422":
+          description: Entrada inválida (campo faltante, extra o tipo incorrecto)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+
+components:
+  schemas:
+    StudentProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - cole_area_ubicacion
+        - cole_calendario
+        - cole_caracter
+        - cole_jornada
+        - cole_naturaleza
+        - estu_genero
+        - fami_educacionmadre
+        - fami_educacionpadre
+        - fami_estratovivienda
+        - fami_personashogar
+        - fami_tienecomputador
+        - fami_tieneinternet
+      properties:
+        cole_area_ubicacion:
+          type: string
+          examples: [URBANO]
+        cole_calendario:
+          type: string
+          examples: [A]
+        cole_caracter:
+          type: string
+          examples: [ACADÉMICO]
+        cole_jornada:
+          type: string
+          examples: [COMPLETA]
+        cole_naturaleza:
+          type: string
+          examples: [OFICIAL]
+        estu_genero:
+          type: string
+          examples: [F]
+        fami_educacionmadre:
+          type: string
+          examples: [Secundaria (Bachillerato) completa]
+        fami_educacionpadre:
+          type: string
+          examples: [Primaria completa]
+        fami_estratovivienda:
+          type: string
+          examples: [Estrato 2]
+        fami_personashogar:
+          type: string
+          examples: [3 a 4]
+        fami_tienecomputador:
+          type: string
+          enum: [Si, No]
+        fami_tieneinternet:
+          type: string
+          enum: [Si, No]
+
+    Prediction:
+      type: object
+      required:
+        - prediction
+        - label
+        - probability
+        - decision_threshold
+        - score_reference
+        - model_version
+        - disclaimer
+      properties:
+        prediction:
+          type: integer
+          enum: [0, 1]
+        label:
+          type: string
+          enum: [alto, no_alto]
+        probability:
+          type: number
+          minimum: 0
+          maximum: 1
+        decision_threshold:
+          type: number
+        score_reference:
+          type: number
+        model_version:
+          type: string
+        disclaimer:
+          type: string
+
+    Health:
+      type: object
+      required: [status, model_loaded, model_version, uptime_seconds]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        model_loaded:
+          type: boolean
+        model_version:
+          type: string
+        uptime_seconds:
+          type: number
+
+    ModelInfo:
+      type: object
+      properties:
+        model_version:
+          type: string
+        trained_at:
+          type: string
+        target:
+          type: string
+        score_reference:
+          type: number
+        decision_threshold:
+          type: number
+        features:
+          type: array
+          items:
+            type: string
+        metrics:
+          type: object
+          additionalProperties: true
+
+    ValidationError:
+      type: object
+      properties:
+        detail:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                additionalProperties: true

@@ -1,0 +1,136 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: uv run python -m saber11_ml_service.dataset
+    deps:
+    - path: params.yaml
+      hash: md5
+      md5: 384ddbb89eed31b21a9e74381aa646ae
+      size: 297
+    - path: src/saber11_ml_service/config.py
+      hash: md5
+      md5: f4c0367ea0d0093a423101aa6576d060
+      size: 2583
+    - path: src/saber11_ml_service/dataset.py
+      hash: md5
+      md5: 379f19c8f9a09efe1c83b0d0e2558267
+      size: 2590
+    params:
+      params.yaml:
+        ingest:
+          source: https://www.datos.gov.co/resource/kgxf-xxbe.json
+          periodo: '20221'
+          limit: 25000
+    outs:
+    - path: data/raw/saber11_20221.csv
+      hash: md5
+      md5: ad123222ca7ed6c8ce4a5bd6fc8ebbc1
+      size: 2354043
+  prepare:
+    cmd: uv run python -m saber11_ml_service.features
+    deps:
+    - path: data/raw/saber11_20221.csv
+      hash: md5
+      md5: ad123222ca7ed6c8ce4a5bd6fc8ebbc1
+      size: 2354043
+    - path: params.yaml
+      hash: md5
+      md5: 384ddbb89eed31b21a9e74381aa646ae
+      size: 297
+    - path: src/saber11_ml_service/config.py
+      hash: md5
+      md5: f4c0367ea0d0093a423101aa6576d060
+      size: 2583
+    - path: src/saber11_ml_service/features.py
+      hash: md5
+      md5: 2739e272bddc56eda323d4f263d80e62
+      size: 3425
+    params:
+      params.yaml:
+        prepare:
+          test_size: 0.2
+          random_state: 42
+          target: punt_global
+          threshold: 300
+    outs:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 99ccb5271d9c75b512b43c38ea82b265
+      size: 30276
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 8f8232fbb492c8f7c91a283f58b54e77
+      size: 88588
+    - path: reports/figures/target_distribution.svg
+      hash: md5
+      md5: 99955ffd79b6d2b570c077c8aabd05c6
+      size: 864
+  train:
+    cmd: uv run python -m saber11_ml_service.modeling.train
+    deps:
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 8f8232fbb492c8f7c91a283f58b54e77
+      size: 88588
+    - path: params.yaml
+      hash: md5
+      md5: 384ddbb89eed31b21a9e74381aa646ae
+      size: 297
+    - path: src/saber11_ml_service/features.py
+      hash: md5
+      md5: 2739e272bddc56eda323d4f263d80e62
+      size: 3425
+    - path: src/saber11_ml_service/modeling/train.py
+      hash: md5
+      md5: 6644718badbdba7deaa8c4349750e606
+      size: 2446
+    params:
+      params.yaml:
+        prepare:
+          test_size: 0.2
+          random_state: 42
+          target: punt_global
+          threshold: 300
+        train:
+          max_iter: 250
+          learning_rate: 0.06
+          max_leaf_nodes: 31
+          l2_regularization: 1.0
+          random_state: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: f2680d6924aff10b20f25b2ceb14644a
+      size: 245573
+  evaluate:
+    cmd: uv run python -m saber11_ml_service.modeling.evaluate
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 99ccb5271d9c75b512b43c38ea82b265
+      size: 30276
+    - path: models/model.joblib
+      hash: md5
+      md5: f2680d6924aff10b20f25b2ceb14644a
+      size: 245573
+    - path: params.yaml
+      hash: md5
+      md5: 384ddbb89eed31b21a9e74381aa646ae
+      size: 297
+    - path: src/saber11_ml_service/features.py
+      hash: md5
+      md5: 2739e272bddc56eda323d4f263d80e62
+      size: 3425
+    - path: src/saber11_ml_service/modeling/evaluate.py
+      hash: md5
+      md5: e53bd600d0f83eada706ff707e752708
+      size: 3028
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 277f86ed3308f7d9b54b6bac23d233dd
+      size: 462
+    - path: reports/metrics.md
+      hash: md5
+      md5: 337e35cd3cde7680ea83379b7f9beb41
+      size: 475
