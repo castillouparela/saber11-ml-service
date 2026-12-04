@@ -95,6 +95,11 @@ También puedes abrir desde Windows:
 WSL2 reenvía el puerto a Windows automáticamente. Si `localhost` no responde,
 prueba `http://127.0.0.1:8000` o la IP de WSL (`hostname -I`).
 
+> **Mantén abierta la terminal de Ubuntu.** Si WSL se apaga por inactividad o
+> cierras la sesión, Docker detiene el contenedor. Al volver a entrar, ejecuta
+> `docker compose up -d --wait` y espera a que diga `Healthy` antes de hacer la
+> demo.
+
 ## 4. Evidencia para entregar
 
 | Evidencia | Cómo se obtiene |
@@ -141,6 +146,7 @@ WSL o Windows.
 | `Cannot connect to the Docker daemon` | Daemon apagado | `sudo service docker start` |
 | `port is already allocated` | Otro contenedor usa 8000 | `docker compose down` o cambia a `8001:8000` |
 | `localhost:8000` no abre en Windows | Reenvío de puertos | Usa `127.0.0.1`, `hostname -I` o reinicia WSL (`wsl --shutdown`) |
+| El contenedor "reinicia" solo | WSL se apagó por inactividad | Reabre Ubuntu y `docker compose up -d --wait` |
 | Build falla en `COPY models/model.joblib` | Falta el artefacto | `uv run dvc repro` |
 | `/health` devuelve 503 | Modelo no cargó | `docker compose logs api` |
 | `422` en `/predict` | Campo faltante o extra | Revisa `tests/payload.json` |
