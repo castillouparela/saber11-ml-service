@@ -40,7 +40,13 @@ invocan con punto:
 /speckit.analyze
 /speckit.implement
 /speckit.converge
+/speckit.checklist
 ```
+
+`/speckit.clarify` hace hasta 5 preguntas de aclaración y actualiza `spec.md`;
+`/speckit.analyze` es solo lectura y compara `spec.md`, `plan.md` y `tasks.md`;
+`/speckit.checklist` genera checklists opcionales de calidad de requisitos (no
+son pruebas de implementación).
 
 > `--configure-ignore-file` añade `.specify/` al `.ignore` para que OpenCode
 > pueda leer la constitución y las plantillas.
