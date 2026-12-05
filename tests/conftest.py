@@ -8,7 +8,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from saber11_ml_service.api.main import create_app
-from saber11_ml_service.api.schemas import EXAMPLE_PROFILE
 from saber11_ml_service.config import FEATURE_COLUMNS, Settings, load_params
 from saber11_ml_service.features import build_features
 from saber11_ml_service.modeling.train import build_pipeline
@@ -35,6 +34,7 @@ HOUSEHOLDS = ["1 a 2", "3 a 4", "5 a 6", "7 a 8", "9 o más"]
 
 
 def synthetic_profiles(n: int = 400) -> pd.DataFrame:
+    """Genera perfiles sintéticos para probar sin descargar datos."""
     random.seed(7)
     rows = []
     for _ in range(n):
@@ -59,6 +59,7 @@ def synthetic_profiles(n: int = 400) -> pd.DataFrame:
 
 @pytest.fixture()
 def client(tmp_path):
+    """Cliente de la API con un modelo entrenado sobre datos sintéticos."""
     profiles = synthetic_profiles()
     features = build_features(profiles)
     signal = (
@@ -87,48 +88,3 @@ def client(tmp_path):
     settings = Settings(model_path=model_path, metrics_path=tmp_path / "metrics.json")
     with TestClient(create_app(settings)) as test_client:
         yield test_client
-
-
-def test_health(client):
-    response = client.get("/health")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "ok"
-    assert body["model_loaded"] is True
-    assert body["model_version"] == "test-1.0.0"
-
-
-def test_predict(client):
-    response = client.post("/predict", json=EXAMPLE_PROFILE)
-    assert response.status_code == 200
-    body = response.json()
-    assert body["label"] in {"alto", "no_alto"}
-    assert 0 <= body["probability"] <= 1
-    assert body["model_version"] == "test-1.0.0"
-    assert "educativos" in body["disclaimer"]
-
-
-def test_predict_requires_all_fields(client):
-    payload = {k: v for k, v in EXAMPLE_PROFILE.items() if k != "fami_tieneinternet"}
-    response = client.post("/predict", json=payload)
-    assert response.status_code == 422
-
-
-def test_predict_rejects_extra_fields(client):
-    payload = {**EXAMPLE_PROFILE, "nombre_estudiante": "Ana"}
-    response = client.post("/predict", json=payload)
-    assert response.status_code == 422
-
-
-def test_demo_page(client):
-    response = client.get("/")
-    assert response.status_code == 200
-    assert "Saber 11" in response.text
-
-
-def test_model_metadata(client):
-    response = client.get("/model")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["features"] == FEATURE_COLUMNS
-    assert body["score_reference"] == 300

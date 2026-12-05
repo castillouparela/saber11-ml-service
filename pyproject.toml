@@ -41,6 +41,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+extend-exclude = [".specify", ".opencode", "notebooks"]
 
 [tool.ruff.lint]
 extend-select = ["I"]

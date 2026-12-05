@@ -11,13 +11,20 @@ uv tool install specify-cli
 specify --version
 ```
 
+## Punto de partida del taller
+
+Los equipos parten de `starter/saber11-starter/`, que ya trae `.specify/` y
+`.opencode/commands/` inicializados. **No** necesitan ejecutar `specify init` al
+comenzar; solo lo usan si crean un proyecto desde cero (apéndice de la guía del
+estudiante).
+
 ## Inicializar en un proyecto existente
 
 Desde la raíz del repositorio (después de crear la estructura con Cookiecutter
 Data Science):
 
 ```bash
-specify init --here --force --integration opencode \
+specify init --here --force --script sh --integration opencode \
   --integration-options="--configure-ignore-file"
 ```
 
@@ -54,7 +61,7 @@ considera terminado si no hay evidencia de un HTTP 200 y una métrica.
 /speckit.specify Construye un servicio que estime la probabilidad de que un
 estudiante alcance 300+ puntos en Saber 11 usando su contexto académico y
 socioeconómico. Debe exponer /health, /model y /predict, validar la entrada,
-responder en menos de 1 segundo y desplegarse con Docker en una URL pública.
+responder en menos de 1 segundo y ejecutarse con Docker Compose en WSL.
 No debe usar puntajes por área como entrada. Incluye un disclaimer ético.
 ```
 
@@ -65,7 +72,7 @@ criterios de aceptación y no-objetivos.
 
 ```text
 /speckit.plan Usa Python 3.12 con uv, Cookiecutter Data Science, DVC para el
-pipeline, scikit-learn (HistGradientBoosting), FastAPI, Docker y Render.
+pipeline, scikit-learn (HistGradientBoosting), FastAPI y Docker Compose en WSL.
 Guarda el Pipeline completo en models/model.joblib. Pruebas con pytest.
 ```
 
@@ -92,7 +99,8 @@ brechas entre especificación, plan y código.
 
 | Archivo | Contenido |
 |---|---|
-| `specs/constitution.md` | Principios no negociables |
+| `.specify/memory/constitution.md` | Constitución que lee el agente |
+| `specs/constitution.md` | Copia legible de la constitución del equipo |
 | `specs/001-prediccion-saber11/spec.md` | Qué se construye y criterios de aceptación |
 | `specs/001-prediccion-saber11/plan.md` | Stack, fases y restricciones |
 | `specs/001-prediccion-saber11/tasks.md` | Tareas verificables |
@@ -100,6 +108,10 @@ brechas entre especificación, plan y código.
 | `specs/001-prediccion-saber11/data-model.md` | Entidades y contrato de datos |
 | `specs/001-prediccion-saber11/contracts/openapi.yaml` | Contrato HTTP |
 | `specs/001-prediccion-saber11/quickstart.md` | Camino corto de 10 comandos |
+
+> En el starter, estos artefactos **no existen todavía**: los genera el equipo
+> con `/speckit.*`. La carpeta de referencia los incluye como ejemplo ya
+> resuelto.
 
 ## Reglas de uso en el taller
 

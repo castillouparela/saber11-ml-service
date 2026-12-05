@@ -5,9 +5,13 @@
 [![DVC](https://img.shields.io/badge/pipeline-DVC-13ADC7.svg)](https://dvc.org/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
 
-Solución de referencia del taller **De Untitled.ipynb a Status 200**. Convierte un
+Solución de referencia del taller **De Unnamed.ipynb a Status 200**. Convierte un
 modelo de clasificación entrenado con datos abiertos en un servicio HTTP listo
 para consumir, reproducible y desplegable con Docker.
+
+> **Si eres estudiante:** este repo es la solución, no el punto de partida.
+> Empieza en [`../starter/saber11-starter/`](../starter/saber11-starter/) y usa
+> esta carpeta solo como plan B o para comparar al final.
 
 > **Uso responsable:** el modelo estima una probabilidad agregada con fines
 > educativos. No debe usarse para aceptar, rechazar o etiquetar estudiantes.
