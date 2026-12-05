@@ -38,7 +38,7 @@ Matriz de confusión: TN=1713 · FP=487 · FN=389 · TP=1421.
 
 ```text
 $ uv run pytest
-5 passed, 1 warning in 0.07s
+11 passed, 1 warning in 1.20s
 
 $ uv run ruff check .
 All checks passed!
@@ -99,7 +99,7 @@ Respuesta real de `/predict` con `tests/payload.json`:
 ## 6. Presentación
 
 El deck `presentacion/De_Unnamed_ipynb_a_Status_200.pptx` se exportó a PNG con
-PowerPoint y se revisaron las 19 diapositivas. No hay texto desbordado ni
+PowerPoint y se revisaron las 20 diapositivas. No hay texto desbordado ni
 solapamientos en la revisión visual.
 
 ## Cómo reproducir esta evidencia
